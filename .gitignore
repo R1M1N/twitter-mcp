@@ -1,0 +1,9 @@
+.env
+.env.local
+.env.development
+.env.production
+*.secret
+*.key
+node_modules/
+dist/
+build/

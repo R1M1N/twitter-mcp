@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    // Output Settings
+    "outDir": "./build",
+    "rootDir": "./src",
+    
+    // Module System (your excellent choices)
+    "module": "nodenext",
+    "target": "esnext",
+    "moduleDetection": "force",
+    
+    // Type Checking (your strict settings are perfect)
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    
+    // Module Resolution
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    
+    // Code Generation
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
+    
+    // Advanced Options
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedSideEffectImports": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "build"]
+}
