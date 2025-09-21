@@ -1,0 +1,47 @@
+{
+  "servers": {
+    "twitter-mcp": {
+      "command": "npx",
+      "args": ["-y", "@siya11rst/twitter-mcp@1.0.0"],
+      "env": {
+        "TWITTER_API_KEY": "${input:twitter_api_key}",
+        "TWITTER_API_SECRET": "${input:twitter_api_secret}",
+        "TWITTER_ACCESS_TOKEN": "${input:twitter_access_token}",
+        "TWITTER_ACCESS_TOKEN_SECRET": "${input:twitter_access_token_secret}",
+        "TWITTER_BEARER_TOKEN": "${input:twitter_bearer_token}",
+        "OLLAMA_HOST": "http://localhost:11434",
+        "OLLAMA_MODEL": "llama3:8b",
+        "DATABASE_PATH": "./twitter_scheduler.db"
+      },
+      "type": "stdio"
+    }
+  },
+  "inputs": [
+    {
+      "id": "twitter_api_key",
+      "type": "promptString",
+      "description": "Twitter API Key (from developer.twitter.com)"
+    },
+    {
+      "id": "twitter_api_secret",
+      "type": "promptString",
+      "description": "Twitter API Secret Key"
+    },
+    {
+      "id": "twitter_access_token",
+      "type": "promptString",
+      "description": "Twitter Access Token"
+    },
+    {
+      "id": "twitter_access_token_secret",
+      "type": "promptString",
+      "description": "Twitter Access Token Secret"
+    },
+    {
+      "id": "twitter_bearer_token",
+      "type": "promptString",
+      "description": "Twitter Bearer Token (optional)",
+      "default": ""
+    }
+  ]
+}

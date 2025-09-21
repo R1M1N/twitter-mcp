@@ -101,10 +101,10 @@ export class SchedulerService {
     const approved = await DatabaseHelper.getScheduledTweets('approved');
     
     // Get today's posted tweets
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toISOString().substring(0, 10); // "2025-09-20"
     const allPosted = await DatabaseHelper.getScheduledTweets('posted');
     const postedToday = allPosted.filter(tweet => {
-  return tweet.posted_at?.startsWith(today) ?? false;
+  return typeof tweet.posted_at === 'string' && tweet.posted_at.startsWith(today);
 }).length;
 
     return {

@@ -1,10 +1,13 @@
+// src/tools/analytics.ts
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { TwitterService } from '../services/twitter.js';
+import { registerToolOnce } from '../utils/toolRegistry.js';
 
 export function registerAnalyticsTools(server: McpServer, twitterService: TwitterService) {
   // Get Tweet Analytics Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'get_tweet_analytics',
     'Get analytics for a tweet by ID',
     {
@@ -40,7 +43,8 @@ export function registerAnalyticsTools(server: McpServer, twitterService: Twitte
   );
 
   // Compare Tweet Analytics Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'compare_tweet_analytics',
     'Compare analytics for multiple tweets',
     {
@@ -48,14 +52,14 @@ export function registerAnalyticsTools(server: McpServer, twitterService: Twitte
     },
     async ({ tweet_ids }) => {
       try {
-        const analyticsPromises = tweet_ids.map(id => 
+        const analyticsPromises = tweet_ids.map((id: string) =>
           twitterService.getTweetAnalytics(id)
             .then(data => ({ id, data }))
             .catch(error => ({ id, error: error.message }))
         );
-        
+
         const results = await Promise.all(analyticsPromises);
-        
+
         return {
           content: [{
             type: 'text',

@@ -1,11 +1,13 @@
+// src/tools/scheduler.ts
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { SchedulerService } from '../services/scheduler.js';
 import { OllamaService } from '../services/ollama.js';
 import { DatabaseHelper } from '../config/database.js';
 import { randomUUID } from 'crypto';
+import { registerToolOnce } from '../utils/toolRegistry.js';
 
-// Schema definitions
+// Schema definitions (unchanged)
 const ScheduleTweetSchema = z.object({
   content: z.string().min(1).max(280).describe('Tweet content to schedule'),
   scheduled_time: z.string().describe('When to post (ISO 8601 format: YYYY-MM-DDTHH:MM:SSZ)'),
@@ -41,13 +43,13 @@ const DeleteScheduledTweetSchema = z.object({
 const GetSchedulerStatusSchema = z.object({});
 
 export function registerSchedulerTools(
-  server: McpServer, 
-  schedulerService: SchedulerService, 
+  server: McpServer,
+  schedulerService: SchedulerService,
   ollamaService: OllamaService
 ) {
-
   // Schedule Tweet Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'schedule_tweet',
     'Schedule a tweet for future posting with approval workflow',
     ScheduleTweetSchema.shape,
@@ -56,12 +58,10 @@ export function registerSchedulerTools(
         const tweetId = randomUUID();
         const scheduledDate = new Date(scheduled_time);
 
-        // Validate scheduled time
         if (scheduledDate <= new Date()) {
           throw new Error('Scheduled time must be in the future');
         }
 
-        // Create scheduled tweet record
         const tweetData: any = {
           id: tweetId,
           content,
@@ -69,7 +69,6 @@ export function registerSchedulerTools(
           status: auto_approve ? 'approved' : 'pending'
         };
 
-        // Only add media_urls if it exists and has content
         if (media_urls && media_urls.length > 0) {
           tweetData.media_urls = JSON.stringify(media_urls);
         }
@@ -85,8 +84,8 @@ export function registerSchedulerTools(
               content: content,
               scheduled_time: scheduledDate.toISOString(),
               status: auto_approve ? 'approved' : 'pending_approval',
-              message: auto_approve ? 
-                'Tweet scheduled and auto-approved!' : 
+              message: auto_approve ?
+                'Tweet scheduled and auto-approved!' :
                 'Tweet scheduled! Approval required before posting.',
               character_count: content.length
             }, null, 2)
@@ -108,7 +107,8 @@ export function registerSchedulerTools(
   );
 
   // Generate and Schedule Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'generate_and_schedule_tweet',
     'Generate AI content and schedule it for posting',
     GenerateAndScheduleSchema.shape,
@@ -116,7 +116,6 @@ export function registerSchedulerTools(
       try {
         console.log(`🤖📅 Generating and scheduling tweet about: ${topic}`);
 
-        // Generate content
         const content = await ollamaService.generateTweet(topic, {
           tone,
           hashtags,
@@ -127,12 +126,10 @@ export function registerSchedulerTools(
         const tweetId = randomUUID();
         const scheduledDate = new Date(scheduled_time);
 
-        // Validate scheduled time
         if (scheduledDate <= new Date()) {
           throw new Error('Scheduled time must be in the future');
         }
 
-        // Create scheduled tweet record without media_urls
         await DatabaseHelper.insertScheduledTweet({
           id: tweetId,
           content,
@@ -152,8 +149,8 @@ export function registerSchedulerTools(
               scheduled_time: scheduledDate.toISOString(),
               status: auto_approve ? 'approved' : 'pending_approval',
               character_count: content.length,
-              message: auto_approve ? 
-                'Content generated and scheduled with auto-approval!' : 
+              message: auto_approve ?
+                'Content generated and scheduled with auto-approval!' :
                 'Content generated and scheduled! Approval required before posting.'
             }, null, 2)
           }]
@@ -174,7 +171,8 @@ export function registerSchedulerTools(
   );
 
   // View Scheduled Tweets Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'view_scheduled_tweets',
     'View all scheduled tweets with filtering options',
     ViewScheduledTweetsSchema.shape,
@@ -225,7 +223,8 @@ export function registerSchedulerTools(
   );
 
   // Approve Scheduled Tweet Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'approve_scheduled_tweet',
     'Approve or reject a scheduled tweet',
     ApproveScheduledTweetSchema.shape,
@@ -242,7 +241,6 @@ export function registerSchedulerTools(
           status: approved ? 'approved' : 'failed'
         };
 
-        // Apply modifications if provided
         if (modifications && approved) {
           updateData.content = modifications;
         }
@@ -258,8 +256,8 @@ export function registerSchedulerTools(
               approved: approved,
               status: approved ? 'approved' : 'rejected',
               modifications_applied: !!modifications,
-              message: approved ? 
-                'Tweet approved and will be posted at scheduled time!' : 
+              message: approved ?
+                'Tweet approved and will be posted at scheduled time!' :
                 'Tweet rejected and will not be posted.'
             }, null, 2)
           }]
@@ -280,13 +278,13 @@ export function registerSchedulerTools(
   );
 
   // Delete Scheduled Tweet Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'delete_scheduled_tweet',
     'Delete a scheduled tweet before it is posted',
     DeleteScheduledTweetSchema.shape,
     async ({ tweet_id }) => {
       try {
-        // Check if tweet exists and is not posted
         const tweets = await DatabaseHelper.getScheduledTweets();
         const tweet = tweets.find(t => t.id === tweet_id);
 
@@ -298,7 +296,6 @@ export function registerSchedulerTools(
           throw new Error('Cannot delete a tweet that has already been posted');
         }
 
-        // Mark as deleted in database
         await DatabaseHelper.updateScheduledTweet(tweet_id, { status: 'deleted' });
 
         return {
@@ -327,7 +324,8 @@ export function registerSchedulerTools(
   );
 
   // Get Scheduler Status Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'get_scheduler_status',
     'Get current status of the tweet scheduler',
     GetSchedulerStatusSchema.shape,
@@ -345,8 +343,8 @@ export function registerSchedulerTools(
               approved_tweets: status.approvedTweets,
               posted_today: status.postedToday,
               last_checked: new Date().toISOString(),
-              message: status.isRunning ? 
-                'Scheduler is running normally' : 
+              message: status.isRunning ?
+                'Scheduler is running normally' :
                 'Scheduler is not running'
             }, null, 2)
           }]

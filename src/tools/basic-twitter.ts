@@ -1,10 +1,13 @@
+// src/tools/basic-twitter.ts
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { TwitterService } from '../services/twitter.js';
+import { registerToolOnce } from '../utils/toolRegistry.js';
 
 export function registerBasicTwitterTools(server: McpServer, twitterService: TwitterService) {
   // Post Tweet Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'post_tweet',
     'Post a tweet with optional media and reply functionality',
     {
@@ -14,7 +17,6 @@ export function registerBasicTwitterTools(server: McpServer, twitterService: Twi
     },
     async ({ content, media_urls, reply_to }) => {
       try {
-        // Build options object conditionally to avoid exactOptionalPropertyTypes issues
         const options: { mediaUrls?: string[]; replyToTweetId?: string } = {};
         if (media_urls && media_urls.length > 0) options.mediaUrls = media_urls;
         if (reply_to) options.replyToTweetId = reply_to;
@@ -49,7 +51,8 @@ export function registerBasicTwitterTools(server: McpServer, twitterService: Twi
   );
 
   // Search Tweets Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'search_tweets',
     'Search for tweets by query',
     {
@@ -91,7 +94,8 @@ export function registerBasicTwitterTools(server: McpServer, twitterService: Twi
   );
 
   // Get User Profile Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'get_user_profile',
     'Get user profile information by username',
     {
@@ -126,7 +130,8 @@ export function registerBasicTwitterTools(server: McpServer, twitterService: Twi
   );
 
   // Like Tweet Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'like_tweet',
     'Like a tweet by ID',
     {
@@ -162,7 +167,8 @@ export function registerBasicTwitterTools(server: McpServer, twitterService: Twi
   );
 
   // Retweet Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'retweet',
     'Retweet a tweet by ID',
     {
@@ -198,7 +204,8 @@ export function registerBasicTwitterTools(server: McpServer, twitterService: Twi
   );
 
   // Delete Tweet Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'delete_tweet',
     'Delete a tweet by ID',
     {
@@ -234,7 +241,8 @@ export function registerBasicTwitterTools(server: McpServer, twitterService: Twi
   );
 
   // Follow User Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'follow_user',
     'Follow a user by ID',
     {
@@ -262,42 +270,6 @@ export function registerBasicTwitterTools(server: McpServer, twitterService: Twi
               success: false,
               error: error.message,
               message: 'Failed to follow user'
-            }, null, 2)
-          }]
-        };
-      }
-    }
-  );
-
-  // Get Tweet Analytics Tool
-  server.tool(
-    'get_tweet_analytics',
-    'Get analytics for a tweet by ID',
-    {
-      tweet_id: z.string().min(1).describe('Tweet ID to get analytics for')
-    },
-    async ({ tweet_id }) => {
-      try {
-        const analytics = await twitterService.getTweetAnalytics(tweet_id);
-
-        return {
-          content: [{
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              tweet_id: tweet_id,
-              analytics: analytics
-            }, null, 2)
-          }]
-        };
-      } catch (error: any) {
-        return {
-          content: [{
-            type: 'text',
-            text: JSON.stringify({
-              success: false,
-              error: error.message,
-              message: 'Failed to get tweet analytics'
             }, null, 2)
           }]
         };

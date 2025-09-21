@@ -1,11 +1,14 @@
+// src/tools/content-generator.ts
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { TwitterService } from '../services/twitter.js';
 import { OllamaService } from '../services/ollama.js';
+import { registerToolOnce } from '../utils/toolRegistry.js';
 
 export function registerContentGeneratorTools(server: McpServer, twitterService: TwitterService, ollamaService: OllamaService) {
   // Generate Tweet Content Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'generate_tweet_content',
     'Generate tweet content about a specific topic',
     {
@@ -20,7 +23,6 @@ export function registerContentGeneratorTools(server: McpServer, twitterService:
       try {
         console.log(`🤖 Generating tweet content about: ${topic}`);
 
-        // Generate content
         const content = await ollamaService.generateTweet(topic, {
           tone,
           hashtags,
@@ -28,7 +30,6 @@ export function registerContentGeneratorTools(server: McpServer, twitterService:
           maxLength: max_length
         });
 
-        // Generate hashtags if requested
         let suggestedHashtags: string[] = [];
         if (hashtags > 0) {
           suggestedHashtags = await ollamaService.generateHashtags(topic, hashtags);
@@ -64,7 +65,8 @@ export function registerContentGeneratorTools(server: McpServer, twitterService:
   );
 
   // Generate Hashtags Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'generate_hashtags',
     'Generate relevant hashtags for a topic',
     {
@@ -103,7 +105,8 @@ export function registerContentGeneratorTools(server: McpServer, twitterService:
   );
 
   // Improve Content Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'improve_content',
     'Improve existing content to make it more engaging',
     {
@@ -143,7 +146,8 @@ export function registerContentGeneratorTools(server: McpServer, twitterService:
   );
 
   // Generate Thread Tool
-  server.tool(
+  registerToolOnce(
+    server,
     'generate_thread',
     'Generate a Twitter thread on a specific topic',
     {

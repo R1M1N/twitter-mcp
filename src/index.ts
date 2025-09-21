@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'; // ✅ Use this directly
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { initDatabase } from './config/database.js';
@@ -11,7 +10,7 @@ import { registerBasicTwitterTools } from './tools/basic-twitter.js';
 import { registerSchedulerTools } from './tools/scheduler.js';
 import { registerAnalyticsTools } from './tools/analytics.js';
 import { registerContentGeneratorTools } from './tools/content-generator.js';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+
 
 async function main() {
   // Initialize database
@@ -19,26 +18,27 @@ async function main() {
   
   // Create services
   const twitterService = new TwitterService();
+  await twitterService.initialize();
   const schedulerService = new SchedulerService(twitterService);
   const ollamaService = new OllamaService();
   
   // Start scheduler
   schedulerService.start();
   
-  // Create MCP server
-  const server = new Server(
+  // ✅ Create MCP server using McpServer directly
+  const server = new McpServer(
     {
       name: 'twitter-mcp-server',
       version: '1.0.0',
     },
     {
       capabilities: {
-        tools: {},
+        tools: {}, // or whatever capabilities you need
       },
     }
-  ) as unknown as McpServer;
+  );
   
-  // Register tools
+  // Register tools — now server.tool() exists!
   registerBasicTwitterTools(server, twitterService);
   registerSchedulerTools(server, schedulerService, ollamaService);
   registerAnalyticsTools(server, twitterService);
@@ -48,7 +48,7 @@ async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
   
-  console.error('Twitter MCP server started');
+  console.log('Twitter MCP server started'); // ✅ changed from error to log
 }
 
 main().catch((error) => {
