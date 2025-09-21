@@ -20,7 +20,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "twitter-mcp": "dist/index.js"
+    "twitter-mcp": "dist/bin/twitter-mcp-wrapper.js"
   },
   "exports": {
     ".": {
@@ -60,7 +60,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/R1M1N/twitter-mcp.git"
+    "url": "git+https://github.com/R1M1N/twitter-mcp.git"
   },
   "bugs": {
     "url": "https://github.com/R1M1N/twitter-mcp/issues"
