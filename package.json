@@ -1,6 +1,6 @@
 {
   "name": "@siya11rst/twitter-mcp",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "description": "Twitter MCP Server for AI Agents — Post, Schedule, Analyze, Generate",
   "keywords": [
